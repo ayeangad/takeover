@@ -1,0 +1,49 @@
+Statistical parity, 20 JS seeds vs the pilot's 20 stream orders, dataset labels as the big model.
+mean ± sd [95% interval of the mean]; percentages unless a count.
+
+A. No drift, all intents from the start: JS stream 'main' vs pilot main_lcb_a05_mon (trailing 500 requests)
+  share at 500                                 JS 0.6 ± 2.9 [-0.7, 2.0] (n=20)   pilot 0.0 ± 0.0 [0.0, 0.0] (n=20)   difference +0.6 [-0.7, 2.0]  ok
+  share at 1000                                JS 17.6 ± 7.0 [14.3, 20.9] (n=20)   pilot 16.8 ± 7.8 [13.2, 20.5] (n=20)   difference +0.7 [-4.0, 5.5]  ok
+  agreement on served at 1000                  JS 96.2 ± 2.9 [94.8, 97.5] (n=20)   pilot 95.3 ± 3.5 [93.7, 97.0] (n=20)   difference +0.8 [-1.2, 2.9]  ok
+  gate's own estimate at 1000                  JS 99.1 ± 0.9 [98.6, 99.5] (n=20)   pilot 98.9 ± 0.9 [98.5, 99.3] (n=20)   difference +0.2 [-0.4, 0.8]  ok
+  share at 2000                                JS 64.9 ± 23.1 [54.1, 75.6] (n=20)   pilot 64.7 ± 18.6 [56.0, 73.4] (n=20)   difference +0.1 [-13.3, 13.5]  ok
+  agreement on served at 2000                  JS 95.7 ± 2.2 [94.7, 96.8] (n=20)   pilot 96.0 ± 1.3 [95.4, 96.7] (n=20)   difference -0.3 [-1.4, 0.9]  ok
+  gate's own estimate at 2000                  JS 98.7 ± 0.7 [98.4, 99.1] (n=20)   pilot 99.0 ± 0.6 [98.7, 99.3] (n=20)   difference -0.3 [-0.7, 0.2]  ok
+  share at 3000                                JS 76.8 ± 11.1 [71.6, 82.0] (n=20)   pilot 76.6 ± 10.8 [71.5, 81.6] (n=20)   difference +0.2 [-6.8, 7.2]  ok
+  agreement on served at 3000                  JS 96.3 ± 2.3 [95.2, 97.4] (n=20)   pilot 96.3 ± 1.7 [95.5, 97.1] (n=20)   difference -0.0 [-1.3, 1.3]  ok
+  gate's own estimate at 3000                  JS 98.3 ± 0.7 [98.0, 98.6] (n=20)   pilot 98.1 ± 0.7 [97.8, 98.4] (n=20)   difference +0.2 [-0.2, 0.7]  ok
+  share at 5000                                JS 81.0 ± 9.3 [76.6, 85.3] (n=20)   pilot 76.6 ± 18.0 [68.2, 85.0] (n=20)   difference +4.4 [-4.9, 13.7]  ok
+  agreement on served at 5000                  JS 96.3 ± 1.4 [95.7, 97.0] (n=20)   pilot 96.6 ± 2.2 [95.6, 97.7] (n=20)   difference -0.3 [-1.5, 0.9]  ok
+  gate's own estimate at 5000                  JS 97.9 ± 0.4 [97.7, 98.1] (n=20)   pilot 98.1 ± 0.8 [97.7, 98.5] (n=20)   difference -0.2 [-0.7, 0.2]  ok
+  share at 10000                               JS 71.3 ± 18.6 [62.6, 80.0] (n=20)   pilot 78.9 ± 15.8 [71.5, 86.3] (n=20)   difference -7.6 [-18.6, 3.4]  ok
+  agreement on served at 10000                 JS 97.5 ± 1.5 [96.8, 98.2] (n=20)   pilot 96.6 ± 1.6 [95.8, 97.4] (n=20)   difference +0.9 [-0.1, 1.9]  ok
+  gate's own estimate at 10000                 JS 98.0 ± 0.7 [97.7, 98.4] (n=20)   pilot 97.6 ± 0.4 [97.5, 97.8] (n=20)   difference +0.4 [0.0, 0.8]  outside
+  big-model calls saved over 10,000            JS 6355 ± 599 [6075, 6635] (n=20)   pilot 6419 ± 505 [6183, 6656] (n=20)   difference -64 [-418, 290]  ok
+
+B. Drift at 5,000, 15 held-out intents drawn per seed (as the pilot): JS vs pilot drift_lcb_a05_mon / _nomon
+  share at 500                                 JS 0.0 ± 0.0 [0.0, 0.0] (n=20)   pilot 0.0 ± 0.0 [0.0, 0.0] (n=20)   difference +0.0 [0.0, 0.0]  ok
+  share at 1000                                JS 22.9 ± 8.6 [18.8, 26.9] (n=20)   pilot 21.6 ± 7.4 [18.1, 25.1] (n=20)   difference +1.3 [-3.9, 6.4]  ok
+  agreement on served at 1000                  JS 96.8 ± 2.1 [95.8, 97.8] (n=20)   pilot 97.0 ± 2.1 [96.1, 98.0] (n=20)   difference -0.2 [-1.6, 1.1]  ok
+  share at 2000                                JS 68.4 ± 19.2 [59.4, 77.4] (n=20)   pilot 70.9 ± 20.6 [61.2, 80.5] (n=20)   difference -2.4 [-15.2, 10.3]  ok
+  agreement on served at 2000                  JS 96.3 ± 2.1 [95.3, 97.3] (n=20)   pilot 96.4 ± 1.9 [95.5, 97.3] (n=20)   difference -0.1 [-1.4, 1.1]  ok
+  share at 3000                                JS 79.0 ± 12.6 [73.1, 84.8] (n=20)   pilot 76.8 ± 22.6 [66.2, 87.4] (n=20)   difference +2.1 [-9.7, 14.0]  ok
+  agreement on served at 3000                  JS 96.3 ± 1.7 [95.4, 97.1] (n=20)   pilot 96.3 ± 1.5 [95.6, 97.0] (n=19)   difference -0.0 [-1.1, 1.0]  ok
+  share at 5000                                JS 76.9 ± 17.2 [68.8, 84.9] (n=20)   pilot 77.1 ± 16.7 [69.3, 84.9] (n=20)   difference -0.3 [-11.1, 10.6]  ok
+  agreement on served at 5000                  JS 96.5 ± 1.9 [95.6, 97.4] (n=20)   pilot 96.8 ± 2.0 [95.9, 97.8] (n=20)   difference -0.3 [-1.6, 0.9]  ok
+  share at 10000                               JS 82.6 ± 8.6 [78.6, 86.7] (n=20)   pilot 71.3 ± 20.7 [61.6, 81.0] (n=20)   difference +11.3 [0.9, 21.6]  outside
+  agreement on served at 10000                 JS 96.5 ± 1.7 [95.7, 97.3] (n=20)   pilot 97.2 ± 1.4 [96.6, 97.9] (n=20)   difference -0.7 [-1.7, 0.3]  ok
+  requests from drift to the alarm             JS 71 ± 34 [55, 87] (n=20)   pilot 74 ± 45 [53, 95] (n=20)   difference -3 [-28, 23]  ok
+  runs where the monitor fired after drift     JS 20/20   pilot 20/20
+  reaction median (min-max)                    JS 67 (17-159)   pilot 58.5 (28-210)
+  false alarms before drift, per run           JS 0.35 ± 0.49 [0.12, 0.58] (n=20)   pilot 0.20 ± 0.52 [-0.04, 0.44] (n=20)   difference +0.15 [-0.17, 0.47]  ok
+  wrong on new kinds, first 1,000, monitor on  JS 12.2 ± 8.7 [8.1, 16.3] (n=20)   pilot 9.6 ± 9.3 [5.2, 14.0] (n=20)   difference +2.6 [-3.2, 8.4]  ok
+  wrong on all kinds, first 1,000, monitor on  JS 15.4 ± 9.9 [10.8, 20.1] (n=20)   pilot 14.1 ± 12.0 [8.4, 19.7] (n=20)   difference +1.4 [-5.6, 8.4]  ok
+  share 5,000-5,500, monitor on                JS 20.2 ± 8.3 [16.3, 24.1] (n=20)   pilot 21.6 ± 10.8 [16.5, 26.6] (n=20)   difference -1.4 [-7.5, 4.8]  ok
+  agreement 5,500-6,000, monitor on            JS 98.4 ± 1.0 [97.9, 98.9] (n=20)   pilot 98.8 ± 1.2 [98.3, 99.4] (n=20)   difference -0.4 [-1.1, 0.3]  ok
+  wrong on new kinds, first 1,000, no monitor  JS 36.1 ± 27.7 [23.2, 49.1] (n=20)   pilot 29.8 ± 16.4 [22.1, 37.5] (n=20)   difference +6.3 [-8.2, 20.9]  ok
+  wrong on all kinds, first 1,000, no monitor  JS 47.6 ± 33.8 [31.9, 63.4] (n=20)   pilot 41.8 ± 22.2 [31.4, 52.1] (n=20)   difference +5.9 [-12.4, 24.2]  ok
+  monitor on minus off, wrong on new (paired)  JS -23.9 ± 24.0 [-35.2, -12.7] (n=20)   pilot -20.2 ± 12.5 [-26.1, -14.3] (n=20)   difference -3.8 [-16.1, 8.6]  ok
+  runs where the monitor meant fewer wrong     JS 15/20   pilot 20/20
+
+Verdict: 37 comparisons, 2 with a difference interval that excludes zero (about 1.9 expected by chance at 95%), 0 further than 3.5 standard errors.
+statistical parity: passed

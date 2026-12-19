@@ -1,0 +1,180 @@
+{
+ "config": "drift_lcb_a05_mon",
+ "seed": 0,
+ "embeddings": "int8 as shipped in data/emb.i8",
+ "arrays": {
+  "idx": {
+   "dtype": "int32",
+   "offset": 0,
+   "length": 10000
+  },
+  "isNew": {
+   "dtype": "uint8",
+   "offset": 40000,
+   "length": 10000
+  },
+  "uAudit": {
+   "dtype": "float64",
+   "offset": 50000,
+   "length": 10000
+  },
+  "permLens": {
+   "dtype": "int32",
+   "offset": 130000,
+   "length": 200
+  },
+  "perms": {
+   "dtype": "int32",
+   "offset": 130800,
+   "length": 540168
+  },
+  "served": {
+   "dtype": "uint8",
+   "offset": 2291472,
+   "length": 10000
+  },
+  "audited": {
+   "dtype": "uint8",
+   "offset": 2301472,
+   "length": 10000
+  },
+  "agree": {
+   "dtype": "uint8",
+   "offset": 2311472,
+   "length": 10000
+  },
+  "conf": {
+   "dtype": "float32",
+   "offset": 2321472,
+   "length": 10000
+  },
+  "pred": {
+   "dtype": "int16",
+   "offset": 2361472,
+   "length": 10000
+  },
+  "est": {
+   "dtype": "float32",
+   "offset": 2381472,
+   "length": 10000
+  },
+  "tau": {
+   "dtype": "float32",
+   "offset": 2421472,
+   "length": 100
+  },
+  "alarms": {
+   "dtype": "int32",
+   "offset": 2421872,
+   "length": 1
+  }
+ },
+ "checkpoints": [
+  {
+   "n": 500,
+   "share": 0.0,
+   "agreement": null,
+   "tau": null,
+   "bigCalls": 500,
+   "servedTotal": 0
+  },
+  {
+   "n": 1000,
+   "share": 0.274,
+   "agreement": 0.9343065693430657,
+   "tau": 0.6125346422195435,
+   "bigCalls": 869,
+   "servedTotal": 137
+  },
+  {
+   "n": 2000,
+   "share": 0.884,
+   "agreement": 0.9479638009049773,
+   "tau": 0.528058648109436,
+   "bigCalls": 1041,
+   "servedTotal": 994
+  },
+  {
+   "n": 3000,
+   "share": 0.798,
+   "agreement": 0.974937343358396,
+   "tau": 0.8488191366195679,
+   "bigCalls": 1498,
+   "servedTotal": 1573
+  },
+  {
+   "n": 5000,
+   "share": 0.528,
+   "agreement": 1.0,
+   "tau": 0.9958800077438354,
+   "bigCalls": 2547,
+   "servedTotal": 2573
+  },
+  {
+   "n": 10000,
+   "share": 0.946,
+   "agreement": 0.9429175475687104,
+   "tau": 0.7378039360046387,
+   "bigCalls": 4642,
+   "servedTotal": 5644
+  }
+ ],
+ "checkpoints_float32": [
+  {
+   "n": 500,
+   "share": 0.0,
+   "agreement": null,
+   "tau": null,
+   "bigCalls": 500,
+   "servedTotal": 0
+  },
+  {
+   "n": 1000,
+   "share": 0.272,
+   "agreement": 0.9338235294117647,
+   "tau": 0.6010288000106812,
+   "bigCalls": 870,
+   "servedTotal": 136
+  },
+  {
+   "n": 2000,
+   "share": 0.876,
+   "agreement": 0.9497716894977168,
+   "tau": 0.6237441897392273,
+   "bigCalls": 1052,
+   "servedTotal": 984
+  },
+  {
+   "n": 3000,
+   "share": 0.656,
+   "agreement": 0.9908536585365854,
+   "tau": 0.8873573541641235,
+   "bigCalls": 1579,
+   "servedTotal": 1489
+  },
+  {
+   "n": 5000,
+   "share": 0.498,
+   "agreement": 1.0,
+   "tau": 0.9964588284492493,
+   "bigCalls": 2358,
+   "servedTotal": 2771
+  },
+  {
+   "n": 10000,
+   "share": 0.782,
+   "agreement": 0.9744245524296675,
+   "tau": 0.9940557479858398,
+   "bigCalls": 4740,
+   "servedTotal": 5539
+  }
+ ],
+ "float32_rerun_equals_saved_pilot_run": true,
+ "requests_routed_differently_int8_vs_float32": 1041,
+ "alarms": [
+  5036
+ ],
+ "alarms_float32": [
+  5040
+ ]
+}

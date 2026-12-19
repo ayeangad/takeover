@@ -1,0 +1,19 @@
+{
+  "name": "takeover",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "check:page": "bash tests/run_page_check.sh",
+    "test:engine": "node tests/kernels.mjs && node tests/engine_checks.mjs && node tests/protocol.mjs && node tests/determinism.mjs && node tests/fixed_order.mjs && node tests/embedder_node.mjs && node tests/results_match_page.mjs",
+    "test:browser": "node tests/browser.mjs",
+    "build:kernels": "node tools/build_kernels.mjs",
+    "test:statistical": "node tests/statistical.mjs",
+    "test:typed": "node tests/typed_messages.mjs",
+    "results": "node tools/make_results.mjs"
+  },
+  "devDependencies": {
+    "playwright": "1.66.0",
+    "wabt": "1.0.39"
+  },
+  "author": "Angad Sankhla"
+}

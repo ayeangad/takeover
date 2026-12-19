@@ -1,0 +1,236 @@
+{
+ "seeds": 10,
+ "driftAt": 5000,
+ "offTopicSentences": 200,
+ "ordinaryMessages": 200,
+ "states": {
+  "3000": {
+   "gateOpenRuns": 10,
+   "confThresholdMean": 0.6579364001750946,
+   "simThresholdMean": 0.6703514814376831,
+   "simThresholdSd": 0.012539791661249178,
+   "offTopicAnsweredConfidenceOnly": {
+    "mean": 0.14350000000000002,
+    "min": 0.065,
+    "max": 0.235,
+    "perSeed": [
+     0.09,
+     0.16,
+     0.2,
+     0.065,
+     0.165,
+     0.235,
+     0.105,
+     0.145,
+     0.145,
+     0.125
+    ]
+   },
+   "offTopicAnsweredWithCheck": {
+    "mean": 0.009999999999999998,
+    "min": 0.005,
+    "max": 0.015,
+    "perSeed": [
+     0.015,
+     0.01,
+     0.005,
+     0.005,
+     0.01,
+     0.015,
+     0.01,
+     0.01,
+     0.01,
+     0.01
+    ]
+   },
+   "ordinaryAnsweredConfidenceOnly": {
+    "mean": 0.917,
+    "perSeed": [
+     0.88,
+     0.92,
+     0.955,
+     0.89,
+     0.905,
+     0.94,
+     0.895,
+     0.955,
+     0.925,
+     0.905
+    ]
+   },
+   "ordinaryAnsweredWithCheck": {
+    "mean": 0.8929999999999998,
+    "perSeed": [
+     0.86,
+     0.895,
+     0.9,
+     0.865,
+     0.885,
+     0.925,
+     0.86,
+     0.94,
+     0.905,
+     0.895
+    ]
+   },
+   "ordinaryRightRefusedByCheck": {
+    "mean": 0.025526264771778155,
+    "min": 0.0111731843575419,
+    "max": 0.06043956043956044,
+    "perSeed": [
+     0.01775147928994083,
+     0.023255813953488372,
+     0.06043956043956044,
+     0.029069767441860465,
+     0.022727272727272728,
+     0.0111731843575419,
+     0.04046242774566474,
+     0.016666666666666666,
+     0.022222222222222223,
+     0.011494252873563218
+    ]
+   },
+   "ordinaryWithDatasetEmbeddings": {
+    "confidenceOnly": 0.9164999999999999,
+    "withCheck": 0.8929999999999998
+   },
+   "stillAnswered": [
+    {
+     "text": "How do I activate my new SIM card?",
+     "category": "telecom",
+     "runs": 10
+    },
+    {
+     "text": "refund",
+     "category": "very_short",
+     "runs": 6
+    },
+    {
+     "text": "card",
+     "category": "very_short",
+     "runs": 4
+    }
+   ],
+   "answeredByConfidenceOnlyInAnyRun": 92,
+   "noveltyTest": {
+    "offConf": 7.4,
+    "offBoth": 0.8,
+    "refused": 2.9
+   }
+  },
+  "end": {
+   "gateOpenRuns": 10,
+   "confThresholdMean": 0.9066489934921265,
+   "simThresholdMean": 0.7214225769042969,
+   "simThresholdSd": 0.016266205413015832,
+   "offTopicAnsweredConfidenceOnly": {
+    "mean": 0.21549999999999997,
+    "min": 0.14,
+    "max": 0.4,
+    "perSeed": [
+     0.21,
+     0.4,
+     0.23,
+     0.14,
+     0.145,
+     0.175,
+     0.16,
+     0.185,
+     0.285,
+     0.225
+    ]
+   },
+   "offTopicAnsweredWithCheck": {
+    "mean": 0.009499999999999998,
+    "min": 0.005,
+    "max": 0.015,
+    "perSeed": [
+     0.01,
+     0.01,
+     0.01,
+     0.015,
+     0.01,
+     0.005,
+     0.005,
+     0.01,
+     0.01,
+     0.01
+    ]
+   },
+   "ordinaryAnsweredConfidenceOnly": {
+    "mean": 0.8779999999999999,
+    "perSeed": [
+     0.91,
+     0.91,
+     0.875,
+     0.865,
+     0.845,
+     0.86,
+     0.87,
+     0.855,
+     0.895,
+     0.895
+    ]
+   },
+   "ordinaryAnsweredWithCheck": {
+    "mean": 0.8549999999999999,
+    "perSeed": [
+     0.865,
+     0.89,
+     0.825,
+     0.86,
+     0.825,
+     0.845,
+     0.86,
+     0.84,
+     0.855,
+     0.885
+    ]
+   },
+   "ordinaryRightRefusedByCheck": {
+    "mean": 0.023963206045998747,
+    "min": 0.005917159763313609,
+    "max": 0.052941176470588235,
+    "perSeed": [
+     0.04046242774566474,
+     0.022727272727272728,
+     0.052941176470588235,
+     0.005917159763313609,
+     0.024096385542168676,
+     0.011976047904191617,
+     0.011834319526627219,
+     0.01775147928994083,
+     0.040229885057471264,
+     0.011695906432748537
+    ]
+   },
+   "ordinaryWithDatasetEmbeddings": {
+    "confidenceOnly": 0.8835000000000001,
+    "withCheck": 0.8584999999999999
+   },
+   "stillAnswered": [
+    {
+     "text": "How do I activate my new SIM card?",
+     "category": "telecom",
+     "runs": 10
+    },
+    {
+     "text": "refund",
+     "category": "very_short",
+     "runs": 8
+    },
+    {
+     "text": "What was the exchange rate between the pound and the dollar in 1985?",
+     "category": "money_near_miss",
+     "runs": 1
+    }
+   ],
+   "answeredByConfidenceOnlyInAnyRun": 145,
+   "noveltyTest": {
+    "offConf": 11.6,
+    "offBoth": 0.7,
+    "refused": 3.6
+   }
+  }
+ }
+}

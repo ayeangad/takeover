@@ -1,0 +1,29 @@
+{
+ "arrays": {
+  "rows": {
+   "dtype": "int32",
+   "offset": 0,
+   "length": 200
+  },
+  "emb": {
+   "dtype": "float32",
+   "offset": 800,
+   "length": 76800
+  },
+  "tokLens": {
+   "dtype": "int32",
+   "offset": 308000,
+   "length": 13083
+  },
+  "tokIds": {
+   "dtype": "int32",
+   "offset": 360332,
+   "length": 208600
+  }
+ },
+ "n": 13083,
+ "sample": 200,
+ "tokenizers_version": "1.0.0",
+ "messages_with_non_ascii": 61,
+ "note": "embeddings are the pilot's own (python onnxruntime 1.32.0, model_quantized.onnx)"
+}

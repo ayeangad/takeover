@@ -1,0 +1,132 @@
+# Netlify: static folder, no build step. Header and redirect syntax checked against
+# https://docs.netlify.com/manage/routing/headers/ (Dec 2026).
+#
+# Netlify docs (configure-builds/troubleshooting-tips, "Large files or sites"): files over 10 MB
+# "are not well-supported by our CDN and may fail to upload". No file in this folder is over 10 MB:
+# the 23 MB model file and the 14.8 MB WebAssembly runtime are shipped as parts of at most 8 MB
+# (model/parts/, vendor/ort/parts/), which src/embedder.js joins and checks against the SHA-256 in
+# model/manifest.json. The whole files are not in the folder and nothing asks for them.
+#
+# What a visit loads, recorded in a browser run (30 requests, 44.7 MB, largest file 8.4 MB):
+#   index.html, src/ui/styles.css, src/**/*.js
+#   data/meta.json, texts.json, teacher.json, emb.i8, gold.u8           (on load, 5.9 MB)
+#   model/manifest.json, tokenizer.json, tokenizer_config.json,
+#   model/parts/*.bin (3), vendor/ort/*.mjs (2), vendor/ort/parts/*.bin (2),
+#   vendor/tokenizers/tokenizers.min.mjs                                 (on the first typed message, 38.7 MB)
+
+[build]
+  publish = "."
+
+# ---------------------------------------------------------------- not served
+# Netlify has no "exclude" setting for a published folder. The CLI skips node_modules/ and dotfiles
+# when uploading; these rules make sure anything else that is not part of the page answers 404.
+# The files are still uploaded, so none of them may hold a secret.
+[[redirects]]
+  from = "/node_modules/*"
+  to = "/404.html"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/tests/*"
+  to = "/404.html"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/tools/*"
+  to = "/404.html"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/notes/*"
+  to = "/404.html"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/package.json"
+  to = "/404.html"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/package-lock.json"
+  to = "/404.html"
+  status = 404
+  force = true
+
+# ---------------------------------------------------------------- every response
+# Netlify does not document how two matching rules that set the same header combine (repeated
+# values in one rule are concatenated), so no header name below is set by more than one matching rule.
+# Cache-Control is left at Netlify's default (revalidate with ETag) everywhere except model/ and
+# vendor/ort/parts/, because file names carry no version: a long cache on src/ could mix old and new
+# files after a deploy.
+#
+# The Content-Security-Policy is report-only: violations show in the browser console but nothing is
+# blocked. Switch the header name to Content-Security-Policy once the deployed page shows no violations.
+#   'wasm-unsafe-eval'  src/kernels.js compiles WebAssembly from bytes; the embedding runtime does too
+#   worker-src 'self'   one module Worker, src/worker.js
+#   connect-src 'self'  the page must not talk to any other host
+# No blob: source: in the browser test the page creates one Worker (src/worker.js) and no blob: URLs.
+# No COOP/COEP (cross-origin isolation): nothing uses SharedArrayBuffer, and onnxruntime-web is set
+# to one thread with no proxy worker.
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "no-referrer"
+    X-Frame-Options = "DENY"
+    Permissions-Policy = "camera=(), microphone=(), geolocation=(), payment=(), usb=()"
+    Content-Security-Policy-Report-Only = "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; connect-src 'self'; img-src 'self' data:; style-src 'self'; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
+
+# ---------------------------------------------------------------- content types
+# With nosniff on, module scripts and the worker must come back as JavaScript. Everything binary is
+# fetched as bytes by the page's own code (fetch + arrayBuffer), so application/octet-stream is enough:
+# no .wasm or .onnx file is served, and WebAssembly is compiled from bytes, not streamed.
+[[headers]]
+  for = "/*.mjs"
+  [headers.values]
+    Content-Type = "text/javascript; charset=utf-8"
+
+[[headers]]
+  for = "/*.js"
+  [headers.values]
+    Content-Type = "text/javascript; charset=utf-8"
+
+[[headers]]
+  for = "/data/*.i8"
+  [headers.values]
+    Content-Type = "application/octet-stream"
+
+[[headers]]
+  for = "/data/*.u8"
+  [headers.values]
+    Content-Type = "application/octet-stream"
+
+# The model and the runtime are pinned to one upstream version each and data/emb.i8 was made with this
+# model, so their parts and the tokenizer files are cached for 30 days. If either is ever replaced,
+# the page refuses a stale mix (the joined parts must match the SHA-256 in model/manifest.json, which
+# is not cached long); rename the parts folder so returning visitors fetch the new files.
+[[headers]]
+  for = "/model/parts/*"
+  [headers.values]
+    Content-Type = "application/octet-stream"
+    Cache-Control = "public, max-age=2592000"
+
+[[headers]]
+  for = "/vendor/ort/parts/*"
+  [headers.values]
+    Content-Type = "application/octet-stream"
+    Cache-Control = "public, max-age=2592000"
+
+[[headers]]
+  for = "/model/tokenizer.json"
+  [headers.values]
+    Cache-Control = "public, max-age=2592000"
+
+[[headers]]
+  for = "/model/tokenizer_config.json"
+  [headers.values]
+    Cache-Control = "public, max-age=2592000"

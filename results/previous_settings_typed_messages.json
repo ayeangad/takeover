@@ -1,0 +1,237 @@
+{
+ "note": "Earlier results, kept for comparison only: these runs asked the engine for its default 10,000 requests instead of the 9,996 the page asks for (same engine, same query order per seed, different audit draws), with the same change in the audit draws. Current file: results/typed_messages.json. They also used 5% audits, the default at the time; the page and the current results start on 10%.",
+ "seeds": 10,
+ "driftAt": 5000,
+ "offTopicSentences": 200,
+ "ordinaryMessages": 200,
+ "states": {
+  "3000": {
+   "gateOpenRuns": 10,
+   "confThresholdMean": 0.8357137203216553,
+   "simThresholdMean": 0.6819889008998871,
+   "simThresholdSd": 0.02189135092636965,
+   "offTopicAnsweredConfidenceOnly": {
+    "mean": 0.056499999999999995,
+    "min": 0.01,
+    "max": 0.17,
+    "perSeed": [
+     0.07,
+     0.035,
+     0.075,
+     0.17,
+     0.04,
+     0.07,
+     0.01,
+     0.075,
+     0.01,
+     0.01
+    ]
+   },
+   "offTopicAnsweredWithCheck": {
+    "mean": 0.006999999999999999,
+    "min": 0.005,
+    "max": 0.015,
+    "perSeed": [
+     0.01,
+     0.01,
+     0.005,
+     0.015,
+     0.005,
+     0.005,
+     0.005,
+     0.005,
+     0.005,
+     0.005
+    ]
+   },
+   "ordinaryAnsweredConfidenceOnly": {
+    "mean": 0.8185,
+    "perSeed": [
+     0.845,
+     0.81,
+     0.855,
+     0.94,
+     0.8,
+     0.905,
+     0.685,
+     0.9,
+     0.735,
+     0.71
+    ]
+   },
+   "ordinaryAnsweredWithCheck": {
+    "mean": 0.7965,
+    "perSeed": [
+     0.82,
+     0.785,
+     0.805,
+     0.915,
+     0.77,
+     0.89,
+     0.665,
+     0.88,
+     0.73,
+     0.705
+    ]
+   },
+   "ordinaryRightRefusedByCheck": {
+    "mean": 0.026386768001507167,
+    "min": 0.00684931506849315,
+    "max": 0.058823529411764705,
+    "perSeed": [
+     0.024390243902439025,
+     0.03164556962025317,
+     0.058823529411764705,
+     0.027777777777777776,
+     0.0379746835443038,
+     0.017045454545454544,
+     0.029411764705882353,
+     0.022857142857142857,
+     0.00684931506849315,
+     0.0070921985815602835
+    ]
+   },
+   "ordinaryWithDatasetEmbeddings": {
+    "confidenceOnly": 0.8270000000000002,
+    "withCheck": 0.805
+   },
+   "stillAnswered": [
+    {
+     "text": "How do I activate my new SIM card?",
+     "category": "telecom",
+     "runs": 10
+    },
+    {
+     "text": "refund",
+     "category": "very_short",
+     "runs": 2
+    },
+    {
+     "text": "card",
+     "category": "very_short",
+     "runs": 2
+    }
+   ],
+   "answeredByConfidenceOnlyInAnyRun": 51,
+   "noveltyTest": {
+    "offConf": 7.4,
+    "offBoth": 0.8,
+    "refused": 2.9
+   }
+  },
+  "end": {
+   "gateOpenRuns": 10,
+   "confThresholdMean": 0.9640507280826569,
+   "simThresholdMean": 0.7165011167526245,
+   "simThresholdSd": 0.019817994509384877,
+   "offTopicAnsweredConfidenceOnly": {
+    "mean": 0.12,
+    "min": 0.015,
+    "max": 0.265,
+    "perSeed": [
+     0.025,
+     0.015,
+     0.125,
+     0.18,
+     0.04,
+     0.07,
+     0.265,
+     0.18,
+     0.155,
+     0.145
+    ]
+   },
+   "offTopicAnsweredWithCheck": {
+    "mean": 0.008,
+    "min": 0.005,
+    "max": 0.01,
+    "perSeed": [
+     0.01,
+     0.005,
+     0.005,
+     0.005,
+     0.01,
+     0.005,
+     0.01,
+     0.01,
+     0.01,
+     0.01
+    ]
+   },
+   "ordinaryAnsweredConfidenceOnly": {
+    "mean": 0.7865,
+    "perSeed": [
+     0.565,
+     0.61,
+     0.83,
+     0.875,
+     0.71,
+     0.805,
+     0.92,
+     0.895,
+     0.82,
+     0.835
+    ]
+   },
+   "ordinaryAnsweredWithCheck": {
+    "mean": 0.7665,
+    "perSeed": [
+     0.55,
+     0.6,
+     0.775,
+     0.855,
+     0.695,
+     0.8,
+     0.885,
+     0.885,
+     0.79,
+     0.83
+    ]
+   },
+   "ordinaryRightRefusedByCheck": {
+    "mean": 0.024005113670247793,
+    "min": 0.005747126436781609,
+    "max": 0.06790123456790123,
+    "perSeed": [
+     0.026785714285714284,
+     0.016666666666666666,
+     0.06790123456790123,
+     0.023809523809523808,
+     0.02142857142857143,
+     0.006329113924050633,
+     0.02824858757062147,
+     0.005747126436781609,
+     0.037037037037037035,
+     0.006097560975609756
+    ]
+   },
+   "ordinaryWithDatasetEmbeddings": {
+    "confidenceOnly": 0.789,
+    "withCheck": 0.7695000000000001
+   },
+   "stillAnswered": [
+    {
+     "text": "How do I activate my new SIM card?",
+     "category": "telecom",
+     "runs": 10
+    },
+    {
+     "text": "refund",
+     "category": "very_short",
+     "runs": 5
+    },
+    {
+     "text": "What was the exchange rate between the pound and the dollar in 1985?",
+     "category": "money_near_miss",
+     "runs": 1
+    }
+   ],
+   "answeredByConfidenceOnlyInAnyRun": 108,
+   "noveltyTest": {
+    "offConf": 11.6,
+    "offBoth": 0.7,
+    "refused": 3.6
+   }
+  }
+ }
+}

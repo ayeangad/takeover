@@ -1,0 +1,25 @@
+{
+ "use": "parts",
+ "partBytes": 8388608,
+ "files": {
+  "model": {
+   "path": "model/model_quantized.onnx",
+   "bytes": 22972370,
+   "sha256": "afdb6f1a0e45b715d0bb9b11772f032c399babd23bfc31fed1c170afc848bdb1",
+   "parts": [
+    "model/parts/model_quantized.onnx.part0.bin",
+    "model/parts/model_quantized.onnx.part1.bin",
+    "model/parts/model_quantized.onnx.part2.bin"
+   ]
+  },
+  "wasm": {
+   "path": "vendor/ort/ort-wasm-simd-threaded.wasm",
+   "bytes": 14848852,
+   "sha256": "4b884c203b0fa48d057be3332c65513ff85aa3c5bddd6946acc0fab7ecda001d",
+   "parts": [
+    "vendor/ort/parts/ort-wasm-simd-threaded.wasm.part0.bin",
+    "vendor/ort/parts/ort-wasm-simd-threaded.wasm.part1.bin"
+   ]
+  }
+ }
+}

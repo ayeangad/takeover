@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>takeover: a small model learns a big model's job, live in the browser</title>
+  <meta name="description" content="A small model learns from a big model's recorded answers inside this browser tab and takes over the public banking customer queries (Banking77) it is sure about. A demonstration of a well-known idea, with its measured results and limits.">
+  <meta name="author" content="Angad Sankhla">
+  <script src="src/ui/theme-boot.js"></script>
+  <link rel="stylesheet" href="src/ui/styles.css">
+</head>
+<body>
+
+<main class="live" id="live">
+
+  <header class="top">
+    <span class="brand">takeover</span>
+    <h1>A small model<span id="h1Weights"></span> learns a big model&rsquo;s job, live in this tab.</h1>
+    <span class="retrain" id="retrain"></span>
+    <span class="fake-tag" id="fakeTag" hidden>Stand-in data</span>
+    <button class="theme-btn" id="themeBtn" type="button" aria-label="Switch to dark theme" title="Switch to dark theme">
+      <svg class="to-dark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20.5 14.2A8.5 8.5 0 1 1 9.8 3.5a6.8 6.8 0 0 0 10.7 10.7z"/></svg>
+      <svg class="to-light" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.5 1.5M17.2 17.2l1.5 1.5M5.3 18.7l1.5-1.5M17.2 6.8l1.5-1.5"/></svg>
+    </button>
+  </header>
+
+  <div class="controls" role="group" aria-label="Run controls">
+    <button class="btn primary" id="startBtn" disabled>Loading&hellip;</button>
+
+    <div class="seg" role="group" aria-label="Speed, in requests per second" title="Requests per second">
+      <span class="seg-label" id="segLabel">Speed</span>
+      <button class="seg-btn" data-speed="5">5</button>
+      <button class="seg-btn" data-speed="25">25</button>
+      <button class="seg-btn" data-speed="100">100</button>
+      <button class="seg-btn" data-speed="500">500</button>
+    </div>
+
+    <button class="btn" id="driftBtn" disabled><span class="full" id="driftFull">Change the traffic</span><span class="short" id="driftShort">Change traffic</span></button>
+
+    <button class="switch" id="monitorBtn" role="switch" aria-checked="true" aria-label="Monitor">
+      <span class="switch-track"><span class="switch-thumb"></span></span>
+      <span class="switch-text">Monitor</span>
+    </button>
+
+    <div class="seg audit" role="group" aria-label="Audits: share of the small model's answers also sent to the big model">
+      <button class="seg-label link" id="auditInfo" data-pop="audit" aria-haspopup="dialog" aria-expanded="false">Audits</button>
+      <button class="seg-btn" data-audit="0.1" aria-pressed="true">10%</button>
+      <button class="seg-btn" data-audit="0.05" aria-pressed="false">5%</button>
+    </div>
+
+    <button class="btn ghost" id="restartBtn" disabled>Restart</button>
+
+    <div class="pills">
+      <button class="pill" id="gatePill" data-state="shut" data-pop="gate" aria-haspopup="dialog" aria-expanded="false">
+        <i class="dot" aria-hidden="true"></i><span class="full" id="gatePillText">Gate shut</span><span class="short" id="gatePillShort">Gate shut</span>
+      </button>
+      <button class="pill" id="monitorPill" data-state="ok" data-pop="monitor" aria-haspopup="dialog" aria-expanded="false">
+        <i class="dot" aria-hidden="true"></i><span class="full" id="monitorPillText">Monitor ready</span><span class="short" id="monitorPillShort">Monitor</span>
+      </button>
+    </div>
+  </div>
+
+  <div class="error-bar" id="errorBar" role="alert" hidden>
+    <strong>Something went wrong.</strong>
+    <span id="errorText"></span>
+    <button class="btn small" id="errorRestart">Restart</button>
+  </div>
+
+  <section class="strip" aria-label="Counters">
+    <div class="hero">
+      <div class="hero-row">
+        <span class="hero-value" id="shareValue">0%</span>
+        <span class="hero-words">
+          <span class="hero-label">Small model&rsquo;s share</span>
+          <span class="hero-sub" id="shareSub">no requests yet</span>
+        </span>
+      </div>
+      <div class="splitbar" id="splitBar" role="img" aria-label="Split of the last 500 requests between the small model and the big model">
+        <div class="split small" id="splitSmall"></div>
+        <div class="split big" id="splitBig"></div>
+      </div>
+    </div>
+    <div class="tiles">
+    <div class="tile">
+      <div class="tile-label">Requests</div>
+      <div class="tile-value" id="vSeen">0</div>
+      <div class="tile-sub" id="sSeen">&nbsp;</div>
+    </div>
+    <div class="tile">
+      <div class="tile-label">Big-model calls</div>
+      <div class="tile-value" id="vBig">0</div>
+      <div class="tile-sub" id="sBig">&nbsp;</div>
+    </div>
+    <div class="tile">
+      <div class="tile-label">Calls saved</div>
+      <div class="tile-value" id="vSaved">0</div>
+      <div class="tile-sub" id="sSaved">&nbsp;</div>
+    </div>
+    <button class="tile match" id="matchTile" data-pop="match" aria-haspopup="dialog" aria-expanded="false">
+      <span class="tile-label"><span><span class="long">Agrees with big model</span><span class="brief">Agreement</span> </span><span class="more" aria-hidden="true">i</span></span>
+      <span class="tile-value" id="vMatch">&mdash;</span>
+      <span class="tile-sub" id="sMatch">&nbsp;</span>
+    </button>
+    </div>
+  </section>
+
+  <section class="main">
+
+    <article class="card stream" aria-label="Banking customer queries arriving">
+      <div class="card-head">
+        <h2>Banking customer queries</h2>
+        <span class="muted" id="streamNote"></span>
+      </div>
+      <canvas class="flow" id="flow" role="img" aria-label="Each arriving message is a dot that goes to the small model's lane or the big model's lane"></canvas>
+      <ol class="rows" id="rows" aria-live="off"></ol>
+      <p class="source" id="sourceNote"><span>Big model</span></p>
+    </article>
+
+    <figure class="card chart" data-view="share" aria-label="Chart of the small model's share and its agreement with the big model over requests">
+      <div class="card-head">
+        <h2>Share</h2>
+        <div class="views" id="chartViews" role="group" aria-label="Which chart">
+          <button class="view-btn" type="button" data-view="share" aria-pressed="true">Share</button>
+          <button class="view-btn" type="button" data-view="agree" aria-pressed="false">Agreement</button>
+        </div>
+        <span class="keys"><span class="key k-shut"><i class="sw shut"></i>gate shut</span><span class="key k-target"><i class="ln"></i>target <span id="keyTarget">95%</span></span></span>
+        <button class="btn small ghost" id="tableBtn" aria-pressed="false">Table</button>
+      </div>
+      <div class="chart-body" id="chartBody">
+        <canvas id="chart" tabindex="0" role="img" aria-label="Line chart. Top: share of requests answered by the small model. Bottom: how often its answers match the big model's, the gate's own claim, and the target. Use the left and right arrow keys to read values."></canvas>
+        <div class="tip" id="chartTip" hidden></div>
+        <div class="table-view" id="tableView" hidden>
+          <table>
+            <thead>
+              <tr>
+                <th>Requests</th><th>Small model&rsquo;s share</th><th>Agrees with big model, checked afterwards</th>
+                <th>Gate&rsquo;s own claim</th><th>Big-model calls</th><th>Calls saved</th>
+              </tr>
+            </thead>
+            <tbody id="tableRows"></tbody>
+          </table>
+        </div>
+      </div>
+    </figure>
+
+    <article class="card try" aria-label="Try your own message">
+      <div class="card-head"><h2>Try a message</h2></div>
+      <form class="try-form" id="tryForm" autocomplete="off">
+        <textarea id="tryInput" rows="1" maxlength="200" enterkeyhint="go" placeholder="A banking question" aria-label="Your message: type a banking question"></textarea>
+        <button class="btn primary" id="tryBtn" type="submit">Route</button>
+      </form>
+      <div class="chips" id="tryChips">
+        <button type="button" class="chip">my card hasn&rsquo;t arrived</button>
+        <button type="button" class="chip">I was charged twice</button>
+        <button type="button" class="chip">how do I change my PIN?</button>
+        <button type="button" class="chip">can I add my card to Apple Pay?</button>
+        <button type="button" class="chip">what is the weather in Mumbai?</button>
+      </div>
+      <div class="try-out" id="tryOut"></div>
+    </article>
+
+  </section>
+
+  <!-- phones only: the dock at the bottom edge and the sheet its "more" button opens. main.js moves
+       Start and the traffic button into the dock, and the other controls into the sheet, when the
+       phone layout is in force, and back again when it is not. -->
+  <div class="dock" id="dock" role="group" aria-label="Run controls">
+    <button class="btn more-btn" id="moreBtn" type="button" aria-label="More controls" aria-haspopup="dialog" aria-expanded="false">
+      <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="5" cy="12" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="19" cy="12" r="1.9"/></svg>
+    </button>
+  </div>
+  <div class="more-sheet" id="moreSheet" role="dialog" aria-label="More controls" hidden></div>
+
+  <div class="pop" id="pop" role="dialog" aria-label="Details" hidden>
+    <button class="pop-close" id="popClose" type="button" aria-label="Close">
+      <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </button>
+    <div id="popBody"></div>
+  </div>
+</main>
+
+<section class="about">
+  <div class="figures" id="finalNumbers">
+    <p><strong>73%</strong> of big-model calls saved</p>
+    <p><strong>89.5%</strong> right; 90.0% for the big model alone</p>
+    <p><strong>83</strong> requests to catch a change in traffic</p>
+  </div>
+  <p class="basis">Averages over 20 full runs. Right means matching the dataset&rsquo;s label.</p>
+
+  <div class="about-col">
+    <h2>How it works</h2>
+    <ol>
+      <li>The big model sorts each query into one of <span id="aboutIntents">77</span> categories. The small model learns from its answers.</li>
+      <li>When the small model is sure enough to match it <span id="aboutTarget">95%</span> of the time, it answers alone.</li>
+      <li>Audits keep checking it. If the traffic changes, the big model takes over until the small one relearns.</li>
+    </ol>
+  </div>
+
+  <div class="about-col">
+    <h2>Limits</h2>
+    <ul>
+      <li>The small model copies 74% of the big model&rsquo;s mistakes.</li>
+      <li>The gate shuts about twice a run with nothing wrong. That costs calls, not accuracy.</li>
+      <li>One dataset, one big model.</li>
+    </ul>
+  </div>
+
+  <div class="about-foot">
+    <p id="aboutModel" hidden><span class="teacher-name">The big model</span>&rsquo;s answers were recorded once and are replayed.</p>
+    <p id="aboutStandIn">The big model here is a stand-in: the dataset&rsquo;s own labels. The figures above used DeepSeek V4.1 Flash.</p>
+    <p>Data: Banking77 (Casanueva et al., 2020), CC BY 4.0. Typed text: all-MiniLM-L6-v2, Apache-2.0.</p>
+    <p class="author"><a href="https://ayeangad.xyz" target="_blank" rel="noopener">ayeangad.xyz</a></p>
+  </div>
+</section>
+
+<script type="module" src="src/ui/main.js"></script>
+</body>
+</html>

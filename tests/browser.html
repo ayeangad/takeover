@@ -1,0 +1,191 @@
+<!doctype html>
+<!-- takeover: browser check for the worker and the embedder. Not the demo page. Driven by tests/browser.mjs.
+     Author: Angad Sankhla -->
+<html lang="en">
+<head><meta charset="utf-8"><title>takeover browser check</title></head>
+<body>
+<pre id="out">running...</pre>
+<script type="module">
+const out = document.getElementById('out');
+const R = { steps: [], blobUrls: 0, workersCreated: [] };
+window.__result = null;
+const log = (s) => { R.steps.push(s); out.textContent = R.steps.join('\n'); };
+
+// what gets created behind our back
+const NativeWorker = window.Worker, nativeCreate = URL.createObjectURL.bind(URL);
+window.Worker = class extends NativeWorker { constructor(url, opts) { R.workersCreated.push(String(url).slice(0, 80)); super(url, opts); } };
+URL.createObjectURL = (o) => { R.blobUrls++; return nativeCreate(o); };
+
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const now = () => performance.now();
+
+try {
+  R.crossOriginIsolated = window.crossOriginIsolated;
+  R.sharedArrayBuffer = typeof SharedArrayBuffer !== 'undefined';
+
+  // ---- worker
+  const worker = new Worker('../src/worker.js', { type: 'module' });
+  const msgs = [], waiters = [];
+  worker.onmessage = (ev) => {
+    const m = ev.data; m._at = now(); msgs.push(m);
+    for (let i = waiters.length - 1; i >= 0; i--) if (waiters[i].pred(m)) { waiters[i].resolve(m); waiters.splice(i, 1); }
+  };
+  worker.onerror = (e) => log('worker error: ' + e.message);
+  const wait = (pred) => new Promise((resolve) => waiters.push({ pred, resolve }));
+  const lastTick = () => { for (let i = msgs.length - 1; i >= 0; i--) if (msgs[i].type === 'tick') return msgs[i]; return null; };
+  const classify = (id, embedding) => { const p = wait((m) => (m.type === 'classified' || m.type === 'error') && m.id === id); worker.postMessage({ type: 'classify', id, text: '', embedding }); return p; };
+  const stats = (at) => { const p = wait((m) => m.type === 'stats'); worker.postMessage({ type: 'stats', at }); return p; };
+
+  let t = now();
+  worker.postMessage({ type: 'init' });
+  const ready = await wait((m) => m.type === 'ready' || m.type === 'error');
+  if (ready.type === 'error') throw new Error('init failed: ' + ready.message);
+  R.dataLoadMs = now() - t;
+  R.ready = { nStream: ready.meta.nStream, teacher: ready.meta.teacher.kind, name: ready.meta.teacher.name, weights: ready.meta.weights };
+  log(`data loaded in ${R.dataLoadMs.toFixed(0)} ms`);
+
+  // ---- run 1: 3,000 requests as fast as it goes
+  const SEED = 1;
+  t = now();
+  worker.postMessage({ type: 'start', seed: SEED, speed: 1e6, monitor: true });
+  await wait((m) => m.type === 'tick' && m.seen >= 3000);
+  R.fast = { requests: lastTick().seen, ms: now() - t, perSecond: lastTick().seen / ((now() - t) / 1000) };
+  log(`${R.fast.requests} requests in ${(R.fast.ms / 1000).toFixed(2)} s at unlimited speed = ${R.fast.perSecond.toFixed(0)} a second`);
+
+  // ---- a stretch at demo speed: is the stream even while refits run?
+  worker.postMessage({ type: 'speed', speed: 150 });
+  await sleep(300);
+  const i0 = msgs.length, s0 = lastTick().seen, t1 = now();
+  await sleep(6000);
+  const ticks = msgs.slice(i0).filter((m) => m.type === 'tick');
+  const gaps = [], steps = [];
+  for (let i = 1; i < ticks.length; i++) { gaps.push(ticks[i]._at - ticks[i - 1]._at); steps.push(ticks[i].seen - ticks[i - 1].seen); }
+  R.steady = {
+    asked: 150, got: (lastTick().seen - s0) / ((now() - t1) / 1000), ticks: ticks.length, ticksPerSecond: ticks.length / 6,
+    gapMeanMs: gaps.reduce((a, b) => a + b, 0) / gaps.length, gapMaxMs: Math.max(...gaps), stepMax: Math.max(...steps), stepMin: Math.min(...steps),
+    blocksCrossed: Math.floor(lastTick().seen / 100) - Math.floor(s0 / 100),
+  };
+  log(`at 150 a second for 6 s: got ${R.steady.got.toFixed(1)} a second, ${R.steady.ticksPerSecond.toFixed(1)} ticks a second, longest gap between ticks ${R.steady.gapMaxMs.toFixed(0)} ms, ` +
+    `largest jump ${R.steady.stepMax} requests, ${R.steady.blocksCrossed} refits in that time`);
+
+  // ---- drift, then on until the monitor has reacted
+  const tickBefore = lastTick();
+  worker.postMessage({ type: 'drift' });
+  const ds = await wait((m) => m.type === 'event' && m.kind === 'drift-start');
+  worker.postMessage({ type: 'speed', speed: 1e6 });
+  const M = ds.n + 1400;                                     // both runs are compared up to here
+  await wait((m) => m.type === 'tick' && m.seen >= M + 60);
+  worker.postMessage({ type: 'pause' });
+  await sleep(600);
+  const alarm = msgs.find((m) => m.type === 'event' && m.kind === 'alarm' && m.n > ds.n);
+  const rec = msgs.find((m) => m.type === 'event' && m.kind === 'recovered' && alarm && m.n > alarm.n);
+  R.drift = { at: ds.n, shareBefore: tickBefore.window.share, alarmAt: alarm ? alarm.n : null, reaction: alarm ? alarm.n - ds.n : null, recoveredAt: rec ? rec.n : null,
+    detail: ds.detail, alarmDetail: alarm ? alarm.detail : null, alarmInfo: alarm ? alarm.info : null };
+  log(`drift pressed at ${ds.n}; monitor alarm ${alarm ? `at ${alarm.n} (${alarm.n - ds.n} requests later)` : 'did not fire'}; ${rec ? `gate reopened at ${rec.n}` : 'gate not reopened yet'}`);
+  const st = await stats(M);
+  const ms = st.refitAll.map((x) => x.ms);
+  const band = (lo, hi) => { const a = st.refitAll.filter((x) => x.labels >= lo && x.labels < hi).map((x) => x.ms); return a.length ? a.reduce((p, q) => p + q, 0) / a.length : null; };
+  R.refit = { count: ms.length, meanMs: st.refitMeanMs, maxMs: st.refitMaxMs, lastLabels: st.refitLast.labels, lastMs: st.refitLast.ms,
+    under1000: band(0, 1000), from1000to2000: band(1000, 2000), from2000: band(2000, 1e9), kernels: st.kernels, workerLoadMs: st.loadMs, tickRefit: lastTick().refit };
+  log(`refits: ${ms.length}, mean ${st.refitMeanMs.toFixed(1)} ms, longest ${st.refitMaxMs.toFixed(1)} ms, last ${st.refitLast.ms.toFixed(1)} ms on ${st.refitLast.labels} labels (${st.kernels})`);
+  const pick = (run) => ({
+    points: msgs.filter((m) => m.type === 'point' && m.run === run && m.n <= M).map((p) => [p.n, p.share, p.agreement, p.claimed, p.bigCalls]),
+    events: msgs.filter((m) => m.type === 'event' && m.run === run && m.n <= M).map((e) => `${String(e.n).padStart(6, '0')}:${e.kind}:${JSON.stringify(e.info)}`).sort(),
+    requests: msgs.filter((m) => m.type === 'tick' && m.run === run).flatMap((m) => m.events).filter((e) => e.n <= M),
+  });
+  const run1 = { digest: st.digest, at: st.digestAt, ...pick(1) };
+  R.errors = msgs.filter((m) => m.type === 'error').map((e) => e.message);
+
+  // ---- the embedder (also needed for the typed messages in run 2)
+  t = now();
+  const { embed, preload, info } = await import('../src/embedder.js');
+  await preload();
+  R.modelLoadMs = now() - t;
+  t = now();
+  const typed = 'I lost my card yesterday and I need a new one';
+  const v0 = await embed(typed);
+  R.firstEmbedMs = now() - t;
+  R.embedInfo = { loadMs: info.loadMs, modelBytes: info.modelBytes, wasmBytes: info.wasmBytes, source: info.source, verified: info.verified };
+  log(`model ready in ${R.modelLoadMs.toFixed(0)} ms (${info.source}, checksum verified: ${info.verified}); first embed ${R.firstEmbedMs.toFixed(1)} ms`);
+
+  // ---- run 2: the same seed and drift point at another pace, with pauses and typed messages on the way
+  worker.postMessage({ type: 'reset' });
+  worker.postMessage({ type: 'start', seed: SEED, speed: 900, monitor: true });
+  worker.postMessage({ type: 'drift', at: ds.n });
+  const upTo = (n) => wait((m) => m.type === 'tick' && m.run === 2 && m.seen >= n);
+  await upTo(500); await classify('r2a', v0); worker.postMessage({ type: 'pause' }); await sleep(250); await classify('r2b', v0); worker.postMessage({ type: 'resume' });
+  await upTo(1200); worker.postMessage({ type: 'speed', speed: 1e6 }); await classify('r2c', v0);
+  await upTo(ds.n - 30); worker.postMessage({ type: 'speed', speed: 200 }); await classify('r2d', v0);
+  await upTo(ds.n + 40); worker.postMessage({ type: 'speed', speed: 1e6 });
+  await upTo(M + 60);
+  worker.postMessage({ type: 'pause' });
+  await sleep(600);
+  const st2 = await stats(M);
+  const run2 = { digest: st2.digest, at: st2.digestAt, ...pick(2) };
+  R.repeat = {
+    upTo: M, digest1: run1.digest, digest2: run2.digest, at1: run1.at, at2: run2.at,
+    samePoints: JSON.stringify(run1.points) === JSON.stringify(run2.points), points: run1.points.length,
+    sameEvents: JSON.stringify(run1.events) === JSON.stringify(run2.events), events: run1.events.length,
+    requests1: run1.requests.length, requests2: run2.requests.length,
+    sameRequests: (() => { const a = new Map(run1.requests.map((e) => [e.n, JSON.stringify(e)])); let n = 0, ok = true; for (const e of run2.requests) if (a.has(e.n)) { n++; if (a.get(e.n) !== JSON.stringify(e)) ok = false; } return { compared: n, ok }; })(),
+  };
+  log(`same seed again at another pace, with 2 pauses and 4 typed messages, drift at ${ds.n} again: fingerprint of the first ${M} requests ${run1.digest} then ${run2.digest}`);
+  const end = lastTick();
+  R.end = { seen: end.seen, totals: end.totals, window: end.window, gate: end.gate, monitor: end.monitor, drift: end.drift, nStream: end.nStream };
+  R.points = msgs.filter((m) => m.type === 'point' && m.run === 2).map((p) => [p.n, p.share, p.agreement, p.claimed, p.bigCalls]);
+  R.events = msgs.filter((m) => m.type === 'event' && m.run === 2).map((e) => [e.n, e.kind]);
+
+  // ---- typed messages against the state run 2 stopped in
+  const show = (c) => ({ route: c.route, reason: c.reason, conf: c.conf, threshold: c.threshold, gateOpen: c.gateOpen, nearestSim: c.nearestSim, simThreshold: c.simThreshold,
+    top: c.top.map((x) => [ready.meta.intents[x.intent], x.p]), neighbours: c.neighbours.map((n) => [n.text, ready.meta.intents[n.intent], n.sim]) });
+  R.typed = { text: typed, ...show(await classify('typed', v0)) };
+  const offTopic = 'Write a Python function that reverses a linked list.';
+  R.offTopic = { text: offTopic, ...show(await classify('off', await embed(offTopic))) };
+  log(`"${typed}" -> ${R.typed.route} model (${R.typed.reason}), ${R.typed.top[0][0]} (${(R.typed.conf * 100).toFixed(1)}%), nearest learned: "${R.typed.neighbours[0] && R.typed.neighbours[0][0]}"`);
+  log(`"${offTopic}" -> ${R.offTopic.route} model (${R.offTopic.reason}), nearest similarity ${R.offTopic.nearestSim}`);
+
+  // ---- parity with the pilot's embeddings on 200 dataset messages, embedded one at a time
+  const man = await (await fetch('fixtures/embed_parity.json')).json();
+  const bin = await (await fetch('fixtures/embed_parity.bin')).arrayBuffer();
+  const texts = await (await fetch('../data/texts.json')).json();
+  const rows = new Int32Array(bin, man.arrays.rows.offset, man.arrays.rows.length);
+  const ref = new Float32Array(bin, man.arrays.emb.offset, man.arrays.emb.length);
+  let min = 1, sum = 0, below = 0, sameTop = 0, sameRoute = 0, maxConf = 0, tEmb = 0;
+  const timesMs = [];
+  for (let i = 0; i < rows.length; i++) {
+    const a = now();
+    const v = await embed(texts[rows[i]]);
+    timesMs.push(now() - a); tEmb += now() - a;
+    const r = ref.slice(i * 384, (i + 1) * 384);
+    let dot = 0; for (let d = 0; d < 384; d++) dot += v[d] * r[d];
+    min = Math.min(min, dot); sum += dot; if (dot < 0.99) below++;
+    const [ca, cb] = [await classify('a' + i, v), await classify('b' + i, r)];
+    if (ca.top[0].intent === cb.top[0].intent) sameTop++;
+    if (ca.route === cb.route) sameRoute++;
+    maxConf = Math.max(maxConf, Math.abs(ca.conf - cb.conf));
+  }
+  timesMs.sort((a, b) => a - b);
+  R.parity = { n: rows.length, cosMin: min, cosMean: sum / rows.length, below099: below, sameTop, sameRoute, maxConfDiff: maxConf,
+    embedMeanMs: tEmb / rows.length, embedMedianMs: timesMs[timesMs.length >> 1], embedMaxMs: timesMs[timesMs.length - 1] };
+  log(`embeddings vs the pilot's on ${rows.length} messages: cosine min ${min.toFixed(4)}, mean ${(sum / rows.length).toFixed(4)}; same answer ${sameTop}/${rows.length}, same route ${sameRoute}/${rows.length}; ` +
+    `${R.parity.embedMeanMs.toFixed(1)} ms each (median ${R.parity.embedMedianMs.toFixed(1)}, longest ${R.parity.embedMaxMs.toFixed(1)})`);
+  // ---- to the end of the run, then a typed message: the finished run must still answer
+  worker.postMessage({ type: 'resume' });
+  const fin = await wait((m) => m.type === 'done' && m.run === 2);
+  const afterDone = await classify('after-done', v0);
+  R.afterDone = { seen: fin.summary.seen, summary: fin.summary, ...show(afterDone), labels: afterDone.labels, seenAtAnswer: afterDone.seen, gateAtEnd: lastTick().gate, labelsAtEnd: lastTick().totals.labels };
+  log(`run finished at ${fin.summary.seen}; the same typed message afterwards -> ${afterDone.route} model (${afterDone.reason}), ${(afterDone.conf * 100).toFixed(1)}% sure, ${afterDone.neighbours.length} neighbours, ${afterDone.labels} answers learned`);
+  R.embedOfTyped = Array.from(v0);
+  R.seed = SEED;
+  R.errors = R.errors.concat(msgs.filter((m) => m.type === 'error' && m.run === 2).map((e) => e.message));
+  worker.postMessage({ type: 'reset' });
+  worker.terminate();
+  R.ok = true;
+} catch (err) {
+  R.ok = false; R.failure = String(err && err.stack || err);
+  log('FAILED: ' + R.failure);
+}
+window.__result = R;
+</script>
+</body>
+</html>
